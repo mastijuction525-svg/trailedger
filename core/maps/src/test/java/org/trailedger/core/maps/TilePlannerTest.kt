@@ -1,6 +1,5 @@
 package org.trailedger.core.maps
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.trailedger.core.model.MapLayerKind
@@ -30,10 +29,12 @@ class TilePlannerTest {
     fun headingPriorsPushAheadChunksHigher() {
         val north = TilePlanner.plan(0.0, 0.0, 0f, 15, provider)
         val south = TilePlanner.plan(0.0, 0.0, 180f, 15, provider)
-        val northAhead = north.first { it.chunk.priorityRing == 1 }
-        val southAhead = south.first { it.chunk.priorityRing == 1 }
-        assertEquals(northAhead.chunk.x, southAhead.chunk.x)
-        assertTrue(northAhead.score != southAhead.score)
+        val aheadWhenHeadingNorth = north.first { it.chunk.priorityRing == 1 && it.chunk.south >= 0.0 }
+        val behindWhenHeadingNorth = north.first { it.chunk.priorityRing == 1 && it.chunk.north <= 0.0 }
+        assertTrue(aheadWhenHeadingNorth.score < behindWhenHeadingNorth.score)
+        val aheadWhenHeadingSouth = south.first { it.chunk.priorityRing == 1 && it.chunk.north <= 0.0 }
+        val behindWhenHeadingSouth = south.first { it.chunk.priorityRing == 1 && it.chunk.south >= 0.0 }
+        assertTrue(aheadWhenHeadingSouth.score < behindWhenHeadingSouth.score)
     }
 
     @Test
