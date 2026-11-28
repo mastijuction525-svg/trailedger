@@ -119,16 +119,19 @@ object GeoMath {
         return result.toString()
     }
 
-    /** Number of XYZ tiles in a square [span] x [span] block at [zoom]. */
+    /** Number of XYZ tiles needed for a square [span] x [span] chunk over a zoom range. */
     fun tileCount(span: Int, minZoom: Int, maxZoom: Int): Long {
         if (span <= 0 || maxZoom < minZoom) return 0L
+        val maxSpan = sqrt(MAX_TILES_PER_ZOOM.toDouble()).toLong()
         var total = 0L
         for (zoom in minZoom..maxZoom) {
-            val area = span.toLong() * span.toLong()
-            total += area.coerceAtMost((1L shl zoom) * (1L shl zoom))
+            val levelSpan = (span.toLong() shl (zoom - minZoom)).coerceAtMost(maxSpan)
+            total += levelSpan * levelSpan
         }
         return total
     }
+
+    private const val MAX_TILES_PER_ZOOM = 1_024L
 
     private fun sinh(value: Double): Double = (Math.exp(value) - Math.exp(-value)) / 2.0
 }
