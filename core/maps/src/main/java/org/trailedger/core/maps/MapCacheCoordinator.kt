@@ -1,6 +1,10 @@
 package org.trailedger.core.maps
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.trailedger.core.database.AppDatabase
 import org.trailedger.core.model.ChunkStatus
 import org.trailedger.core.model.MapChunk
@@ -40,6 +44,19 @@ class MapCacheCoordinator(
     private val store: MapLibreChunkStore
 ) {
     private val appContext = context.applicationContext
+    private val progressScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private fun reportProgress(chunk: MapChunk, completedTiles: Int, total: Int, bytes: Long) {
+        progressScope.launch {
+            repository.update(
+                chunk.copy(
+                    completedTiles = completedTiles,
+                    totalTiles = maxOf(total, chunk.totalTiles),
+                    bytes = bytes
+                )
+            )
+        }
+    }
 
     suspend fun refreshNearby(
         latitude: Double,
@@ -79,9 +96,7 @@ class MapCacheCoordinator(
             )
             repository.update(working)
             val result = store.download(working, provider) { completedTiles, total, bytes ->
-                repository.update(
-                    working.copy(completedTiles = completedTiles, totalTiles = maxOf(total, working.totalTiles), bytes = bytes)
-                )
+                reportProgress(working, completedTiles, total, bytes)
             }
             result.fold(
                 onSuccess = { regionId ->
@@ -130,13 +145,7 @@ class MapCacheCoordinator(
             val working = chunk.copy(status = ChunkStatus.DOWNLOADING)
             repository.update(working)
             store.download(working, provider) { done, total, bytes ->
-                repository.update(
-                    working.copy(
-                        completedTiles = done,
-                        totalTiles = maxOf(total, working.totalTiles),
-                        bytes = bytes
-                    )
-                )
+                reportProgress(working, done, total, bytes)
             }.fold(
                 onSuccess = { id ->
                     repository.update(

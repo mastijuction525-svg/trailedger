@@ -42,8 +42,11 @@ class BackupManager(
         withContext(Dispatchers.IO) { createBlocking(destination, includeMaps) }
 
     private fun createBlocking(destination: File, includeMaps: Boolean): BackupMetadataEntity {
-        runCatching {
-            database.openHelper.writableDatabase.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { it.moveToFirst() }
+        runCatching<Unit> {
+            database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { cursor ->
+                cursor.moveToFirst()
+            }
+            Unit
         }
         val dbFile = File(database.openHelper.writableDatabase.path)
         val dbHash = sha256(dbFile)

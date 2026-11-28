@@ -110,8 +110,9 @@ class MapLibreChunkStore(context: Context) {
 
     suspend fun invalidate(regionId: Long) = withContext(Dispatchers.Main) {
         ensureInitialized()
+        val region = getRegion(regionId)
         suspendCancellableCoroutine<Unit> { continuation ->
-            getRegion(regionId).invalidate(object : OfflineRegion.OfflineRegionInvalidateCallback {
+            region.invalidate(object : OfflineRegion.OfflineRegionInvalidateCallback {
                 override fun onInvalidate() {
                     if (continuation.isActive) continuation.resume(Unit)
                 }
@@ -127,8 +128,9 @@ class MapLibreChunkStore(context: Context) {
 
     suspend fun delete(regionId: Long) = withContext(Dispatchers.Main) {
         ensureInitialized()
+        val region = getRegion(regionId)
         suspendCancellableCoroutine<Unit> { continuation ->
-            getRegion(regionId).delete(object : OfflineRegion.OfflineRegionDeleteCallback {
+            region.delete(object : OfflineRegion.OfflineRegionDeleteCallback {
                 override fun onDelete() {
                     if (continuation.isActive) continuation.resume(Unit)
                 }
