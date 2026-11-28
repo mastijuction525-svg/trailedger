@@ -137,8 +137,16 @@ class MapDataViewModel(application: Application) : AndroidViewModel(application)
             _message.value = "Satellite tile URL must contain {z}, {x} and {y}"
             return@launch
         }
+        if (!template.startsWith("https://", ignoreCase = true)) {
+            _message.value = "Tile URL must use HTTPS; plain HTTP is blocked"
+            return@launch
+        }
         if (attribution.isBlank() || licenseUrl.isBlank()) {
             _message.value = "Attribution and license URL are required"
+            return@launch
+        }
+        if (!licenseUrl.trim().startsWith("https://", ignoreCase = true)) {
+            _message.value = "License URL must use HTTPS"
             return@launch
         }
         val provider = DefaultProviders.satelliteTemplateProvider(

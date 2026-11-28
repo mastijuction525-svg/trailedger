@@ -4,6 +4,7 @@ import android.content.Context
 import org.trailedger.core.database.AppDatabase
 import org.trailedger.core.database.UserSettingsEntity
 import org.trailedger.core.database.toEntity
+import org.trailedger.core.maps.MapCacheRepository
 import org.trailedger.core.model.UserSettings
 import java.io.File
 
@@ -24,6 +25,8 @@ class DataDeletion(
         database.miscDao().clearSessions()
         database.mapDao().clearAllChunks()
         database.mapDao().clearJobs()
+        database.mapDao().clearProviders()
+        MapCacheRepository(database).seedDefaults()
         database.settingsDao().upsert(UserSettings().toEntity(System.currentTimeMillis()))
         File(context.filesDir, "maps").deleteRecursively()
         File(context.cacheDir, "tiles").deleteRecursively()

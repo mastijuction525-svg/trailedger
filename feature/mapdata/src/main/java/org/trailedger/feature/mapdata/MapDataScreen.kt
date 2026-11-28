@@ -150,7 +150,7 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Custom satellite layer", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Satellite imagery is not bundled because licenses vary. Add a legally usable XYZ raster source you are authorized to download.",
+                        "Satellite imagery is not bundled because licenses vary. Add a legally usable HTTPS XYZ raster source you are authorized to download.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

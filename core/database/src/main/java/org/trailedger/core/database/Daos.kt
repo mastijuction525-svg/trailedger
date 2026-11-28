@@ -103,6 +103,9 @@ interface MapDao {
     @Query("DELETE FROM map_chunks WHERE providerId = :providerId")
     suspend fun clearChunks(providerId: String)
 
+    @Query("DELETE FROM map_providers")
+    suspend fun clearProviders()
+
     @Query("DELETE FROM map_chunks")
     suspend fun clearAllChunks()
 
