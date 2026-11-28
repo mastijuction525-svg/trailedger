@@ -54,6 +54,12 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         emptyList()
     )
 
+    val useMetricUnits = database.settingsDao().observe().map { it?.useMetricUnits ?: true }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000L),
+        true
+    )
+
     val styleUrl = database.settingsDao().observe().map { entity ->
         entity?.activeMapProviderId ?: "openfreemap"
     }.flatMapLatest { providerId ->
@@ -86,13 +92,17 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         val summary = requireNotNull(database.activityDao().get(activityId)) { "Activity not found" }.toDomain()
         val points = database.gpsPointDao().points(activityId).map { it.toSample() }
         val splits = database.miscDao().splits(activityId).map { it.toDomain() }
-        return JsonExporter.encode(summary, points, splits)
+        val laps = database.miscDao().laps(activityId).map { it.toDomain() }
+        return JsonExporter.encode(summary, points, splits, laps)
     }
 
     suspend fun delete(activityId: Long) {
         val activity = database.activityDao().get(activityId) ?: return
         database.gpsPointDao().deleteForActivity(activityId)
         database.miscDao().deleteSplits(activityId)
+        database.miscDao().deleteLaps(activityId)
+        database.miscDao().deleteRecords(activityId)
+        database.miscDao().deleteAchievements(activityId)
         database.activityDao().delete(activity)
         _detail.value = ActivityDetail()
     }

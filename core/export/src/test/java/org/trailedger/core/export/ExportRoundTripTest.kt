@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.trailedger.core.model.ActivityLap
 import org.trailedger.core.model.ActivitySummary
 import org.trailedger.core.model.GpsSample
 import org.trailedger.core.model.SportType
@@ -49,5 +50,25 @@ class ExportRoundTripTest {
         assertEquals(7L, decoded!!.activity.id)
         assertEquals("running", decoded.activity.sportType)
         assertEquals(2, decoded.points.size)
+        assertTrue(decoded.laps.isEmpty())
+    }
+
+    @Test
+    fun jsonRoundTrip_preservesLaps() {
+        val lap = ActivityLap(
+            activityId = 7L,
+            lapNumber = 2,
+            startTimeMillis = 1_700_000_000_000L,
+            endTimeMillis = 1_700_000_010_000L,
+            distanceMeters = 75.0,
+            durationMillis = 10_000L,
+            averagePaceSecPerKm = 222.2,
+            elevationGainMeters = 3.0
+        )
+        val decoded = JsonExporter.decode(JsonExporter.encode(summary, points, laps = listOf(lap)))
+        assertNotNull(decoded)
+        assertEquals(1, decoded!!.laps.size)
+        assertEquals(2, decoded.laps.first().number)
+        assertEquals(75.0, decoded.laps.first().distanceMeters, 0.000001)
     }
 }

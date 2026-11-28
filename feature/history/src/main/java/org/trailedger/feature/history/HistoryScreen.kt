@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import org.trailedger.core.recording.RecordingNotification
 import org.trailedger.feature.live.LiveMapView
 import java.util.Locale
 
@@ -43,6 +42,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
     val scope = rememberCoroutineScope()
     val activities by viewModel.activities.collectAsState()
     val records by viewModel.records.collectAsState()
+    val metric by viewModel.useMetricUnits.collectAsState()
     var selectedId by remember { mutableStateOf<Long?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
@@ -63,6 +63,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
         DetailScreen(
             viewModel = viewModel,
             activityId = checkNotNull(selectedId),
+            metric = metric,
             onBack = { selectedId = null }
         )
         return
@@ -91,8 +92,8 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                     Column(Modifier.padding(12.dp)) {
                         Text(activity.title.ifBlank { activity.sportType.label }, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = "${RecordingNotification.formatDistance(activity.distanceMeters)}  •  " +
-                                RecordingNotification.formatPace(activity.averagePaceSecPerKm),
+                            text = "${formatDistance(activity.distanceMeters, metric)}  •  " +
+                                formatPace(activity.averagePaceSecPerKm, metric),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
@@ -108,7 +109,12 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
 }
 
 @Composable
-private fun DetailScreen(viewModel: HistoryViewModel, activityId: Long, onBack: () -> Unit) {
+private fun DetailScreen(
+    viewModel: HistoryViewModel,
+    activityId: Long,
+    metric: Boolean,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val detail by viewModel.detail.collectAsState()
@@ -141,8 +147,8 @@ private fun DetailScreen(viewModel: HistoryViewModel, activityId: Long, onBack: 
         item {
             Column(Modifier.padding(12.dp)) {
                 Text(summary.title.ifBlank { summary.sportType.label }, style = MaterialTheme.typography.headlineSmall)
-                Text("${RecordingNotification.formatDistance(summary.distanceMeters)}  •  " +
-                    RecordingNotification.formatPace(summary.averagePaceSecPerKm))
+                Text("${formatDistance(summary.distanceMeters, metric)}  •  " +
+                    formatPace(summary.averagePaceSecPerKm, metric))
                 if (summary.wasInterrupted) Text("Saved after interruption", style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = onBack, Modifier.padding(top = 8.dp)) { Text("Back") }
             }
@@ -157,17 +163,33 @@ private fun DetailScreen(viewModel: HistoryViewModel, activityId: Long, onBack: 
         }
         item {
             val altitudes = detail.points.mapNotNull { it.altitudeMeters?.toFloat() }
-            val speeds = detail.points.mapNotNull { it.speedMetersPerSecond }.map { it * 3.6f }
-            val paces = speeds.filter { it > 0f }.map { 1_000f / it }
-            LineChart("Elevation (m)", altitudes, androidx.compose.ui.graphics.Color(0xFF81C784))
-            LineChart("Speed (km/h)", speeds, androidx.compose.ui.graphics.Color(0xFF4DD0E1))
-            LineChart("Pace (min/km)", paces, androidx.compose.ui.graphics.Color(0xFFFFB74D))
+                .map { if (metric) it else it * 3.28084f }
+            val speedsMps = detail.points.mapNotNull { it.speedMetersPerSecond }
+            val speeds = speedsMps.map { (if (metric) it * 3.6f else it * 2.23694f) }
+            val paces = speedsMps.filter { it > 0f }.map {
+                if (metric) 1_000f / it else 1_609.344f / it
+            }
+            LineChart(
+                if (metric) "Elevation (m)" else "Elevation (ft)",
+                altitudes,
+                androidx.compose.ui.graphics.Color(0xFF81C784)
+            )
+            LineChart(
+                if (metric) "Speed (km/h)" else "Speed (mph)",
+                speeds,
+                androidx.compose.ui.graphics.Color(0xFF4DD0E1)
+            )
+            LineChart(
+                if (metric) "Pace (sec/km)" else "Pace (sec/mi)",
+                paces,
+                androidx.compose.ui.graphics.Color(0xFFFFB74D)
+            )
         }
         item {
             Text("Splits", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp))
             detail.splits.forEach { split ->
                 Text(
-                    "${split.index}. ${RecordingNotification.formatPace(split.averagePaceSecPerKm)}",
+                    "${split.index}. ${formatPace(split.averagePaceSecPerKm, metric)}",
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
                 )
             }
@@ -179,8 +201,8 @@ private fun DetailScreen(viewModel: HistoryViewModel, activityId: Long, onBack: 
             } else {
                 detail.laps.forEach { lap ->
                     Text(
-                        "${lap.lapNumber}. ${RecordingNotification.formatDistance(lap.distanceMeters)}  •  " +
-                            RecordingNotification.formatPace(lap.averagePaceSecPerKm),
+                        "${lap.lapNumber}. ${formatDistance(lap.distanceMeters, metric)}  •  " +
+                            formatPace(lap.averagePaceSecPerKm, metric),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
                     )
                 }
@@ -221,7 +243,7 @@ private fun DetailScreen(viewModel: HistoryViewModel, activityId: Long, onBack: 
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete activity?") },
-            text = { Text("This permanently removes the activity and its points from this device.") },
+            text = { Text("This permanently removes the activity, route, splits, laps, and records from this device.") },
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
@@ -234,4 +256,28 @@ private fun DetailScreen(viewModel: HistoryViewModel, activityId: Long, onBack: 
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
         )
     }
+}
+
+private fun formatDistance(meters: Double, metric: Boolean): String = if (metric) {
+    if (meters >= 1_000.0) String.format(Locale.US, "%.2f km", meters / 1_000.0)
+    else String.format(Locale.US, "%.0f m", meters)
+} else {
+    val feet = meters * 3.28084
+    if (feet >= 5_280.0) String.format(Locale.US, "%.2f mi", feet / 5_280.0)
+    else String.format(Locale.US, "%.0f ft", feet)
+}
+
+private fun formatPace(secondsPerKm: Double, metric: Boolean): String {
+    val secondsPerUnit = if (metric) secondsPerKm else secondsPerKm * 1.609344
+    if (secondsPerUnit <= 0.0 || secondsPerUnit.isInfinite()) {
+        return if (metric) "--:-- /km" else "--:-- /mi"
+    }
+    val total = secondsPerUnit.toLong()
+    return String.format(
+        Locale.US,
+        "%d:%02d %s",
+        total / 60L,
+        total % 60L,
+        if (metric) "/km" else "/mi"
+    )
 }

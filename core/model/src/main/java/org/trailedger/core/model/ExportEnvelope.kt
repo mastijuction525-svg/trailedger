@@ -8,11 +8,12 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class ActivityExport(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 2,
     val generator: String = "TrailLedger",
     val activity: ActivityDto,
     val points: List<GpsPointDto>,
-    val splits: List<SplitDto> = emptyList()
+    val splits: List<SplitDto> = emptyList(),
+    val laps: List<LapDto> = emptyList()
 )
 
 @Serializable
@@ -57,4 +58,15 @@ data class SplitDto(
     val averagePaceSecPerKm: Double,
     val elevationGainMeters: Double,
     val elevationLossMeters: Double
+)
+
+@Serializable
+data class LapDto(
+    val number: Int,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long,
+    val distanceMeters: Double,
+    val durationMillis: Long,
+    val averagePaceSecPerKm: Double,
+    val elevationGainMeters: Double
 )

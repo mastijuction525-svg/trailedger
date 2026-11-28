@@ -102,7 +102,7 @@ Each chunk has a ring priority, direction-of-travel score, tile budget, dataset 
 - Android 14+ foreground-location behavior must be verified on a real device.
 - MapLibre offline-region downloads and data-URI raster styles must be verified with a real style/device.
 - Backup restore requires an app restart before resuming normal use.
-- The metric/imperial preference currently affects live stats; history/detail values remain metric-labeled.
+- The metric/imperial preference affects live stats, history distances/paces, and detail charts.
 - The default provider intentionally does not auto-prefetch in the background.
 - No proprietary Strava service, auth flow, API, or UI is included.
 

@@ -136,18 +136,26 @@ fun LiveScreen(viewModel: LiveViewModel = viewModel()) {
 private fun StatusBanner(state: RecordingUiState) {
     val online = state.networkStatus == NetworkStatus.ONLINE
     val color = if (online) Color(0xFF1B5E20) else Color(0xFF37474F)
+    val stateLabel = when (state.recordingState) {
+        RecordingState.IDLE -> "READY"
+        RecordingState.RECORDING -> "RECORDING"
+        RecordingState.PAUSED -> "PAUSED"
+        RecordingState.INTERRUPTED -> "RECOVERY"
+    }
     Card(
         colors = CardDefaults.cardColors(containerColor = color),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text(
-                text = if (online) "ONLINE — Map synchronized" else "OFFLINE — Recording active",
+                text = if (online) "ONLINE — Map data may refresh" else "OFFLINE — Recording stays local",
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
             Text(
                 text = buildString {
+                    append(stateLabel)
+                    append("  •  ")
                     append(if (state.gpsEnabled) "GPS active" else "GPS unavailable")
                     append("  •  ")
                     append("${state.cachedChunks} cached regions")

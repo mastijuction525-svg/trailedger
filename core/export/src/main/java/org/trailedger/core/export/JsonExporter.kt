@@ -5,9 +5,11 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.trailedger.core.model.ActivityDto
 import org.trailedger.core.model.ActivityExport
+import org.trailedger.core.model.ActivityLap
 import org.trailedger.core.model.ActivitySplit
 import org.trailedger.core.model.ActivitySummary
 import org.trailedger.core.model.GpsPointDto
+import org.trailedger.core.model.LapDto
 import org.trailedger.core.model.SplitDto
 
 /** Versioned, Android-independent JSON format for backup, sharing and a future PWA. */
@@ -17,7 +19,8 @@ object JsonExporter {
     fun encode(
         summary: ActivitySummary,
         points: List<org.trailedger.core.model.GpsSample>,
-        splits: List<ActivitySplit> = emptyList()
+        splits: List<ActivitySplit> = emptyList(),
+        laps: List<ActivityLap> = emptyList()
     ): String = json.encodeToString(
         ActivityExport(
             activity = summary.toDto(),
@@ -41,6 +44,17 @@ object JsonExporter {
                     averagePaceSecPerKm = it.averagePaceSecPerKm,
                     elevationGainMeters = it.elevationGainMeters,
                     elevationLossMeters = it.elevationLossMeters
+                )
+            },
+            laps = laps.map {
+                LapDto(
+                    number = it.lapNumber,
+                    startTimeMillis = it.startTimeMillis,
+                    endTimeMillis = it.endTimeMillis,
+                    distanceMeters = it.distanceMeters,
+                    durationMillis = it.durationMillis,
+                    averagePaceSecPerKm = it.averagePaceSecPerKm,
+                    elevationGainMeters = it.elevationGainMeters
                 )
             }
         )

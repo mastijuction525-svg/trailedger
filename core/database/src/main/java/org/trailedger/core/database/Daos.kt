@@ -169,6 +169,15 @@ interface MiscDao {
     @Query("DELETE FROM gps_points WHERE activityId = :activityId")
     suspend fun deletePoints(activityId: Long)
 
+    @Query("DELETE FROM activity_laps WHERE activityId = :activityId")
+    suspend fun deleteLaps(activityId: Long)
+
+    @Query("DELETE FROM personal_records WHERE activityId = :activityId")
+    suspend fun deleteRecords(activityId: Long)
+
+    @Query("DELETE FROM achievements WHERE activityId = :activityId")
+    suspend fun deleteAchievements(activityId: Long)
+
     @Query("DELETE FROM activity_splits")
     suspend fun clearSplits()
 

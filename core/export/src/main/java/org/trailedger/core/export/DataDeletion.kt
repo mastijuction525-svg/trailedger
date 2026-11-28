@@ -33,6 +33,9 @@ class DataDeletion(
         val activity = database.activityDao().get(activityId) ?: return
         database.gpsPointDao().deleteForActivity(activityId)
         database.miscDao().deleteSplits(activityId)
+        database.miscDao().deleteLaps(activityId)
+        database.miscDao().deleteRecords(activityId)
+        database.miscDao().deleteAchievements(activityId)
         database.activityDao().delete(activity)
     }
 }
