@@ -86,7 +86,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
                     Text("Body weight: ${weight.toInt()} kg", style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = weight.toFloat(),
-                        onValueChange = { weight = it },
+                        onValueChange = { weight = it.toDouble() },
                         valueRange = 20f..250f,
                         onValueChangeFinished = { viewModel.setBodyWeight(weight.toDouble()) }
                     )

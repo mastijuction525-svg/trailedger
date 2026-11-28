@@ -174,7 +174,7 @@ private fun StatsPanel(state: RecordingUiState, metric: Boolean) {
         "Current speed" to formatSpeed(currentSpeed, metric),
         "Avg speed" to formatSpeed(stats.averageSpeedMps, metric),
         "Elevation" to formatAltitude(stats.smoothedAltitudeMeters ?: 0.0, metric),
-        "GPS accuracy" to "±${formatAltitude(stats.averageAccuracyMeters, metric)}"
+        "GPS accuracy" to "±${formatAltitude(stats.averageAccuracyMeters.toDouble(), metric)}"
     )
     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
         rows.chunked(4).forEach { row ->
