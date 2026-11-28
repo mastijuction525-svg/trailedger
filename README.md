@@ -77,6 +77,7 @@ Default map style: **OpenFreeMap** (`https://tiles.openfreemap.org/styles/...`).
 - `tile.openstreetmap.org` and `vector.openstreetmap.org` are deliberately not used as offline sources because their policies prohibit bulk/offline downloading.
 - Street, dark, terrain, cycling, and hiking styles are provided as OpenFreeMap style variants.
 - Satellite imagery is not bundled because licensing varies. Users can add their own legally usable XYZ raster source in **Map Data**; attribution and license URL are required and shown in the UI.
+- Custom raster sources must use HTTPS: the app sets `usesCleartextTraffic="false"` and will not send tile requests over plain HTTP.
 
 Attribution shown in the app:
 
@@ -97,7 +98,7 @@ Each chunk has a ring priority, direction-of-travel score, tile budget, dataset 
 
 ## Known limitations
 
-- No build, unit test, instrumentation test, or device check has been run yet.
+- GitHub Actions has produced a debug APK and the `:core:geo`, `:core:export`, and `:core:maps` JVM tests pass. Instrumentation and real-device checks have not been run.
 - Android 14+ foreground-location behavior must be verified on a real device.
 - MapLibre offline-region downloads and data-URI raster styles must be verified with a real style/device.
 - Backup restore requires an app restart before resuming normal use.
