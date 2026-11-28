@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TrailLedger UI Preview</title>
+<style>
+  :root{
+    --bg:#0B0F12; --surface:#11171B; --surface2:#1B2429; --line:#263237;
+    --primary:#4DD0E1; --on-primary:#002027; --secondary:#FFB74D; --tertiary:#81C784;
+    --text:#E6EEF1; --muted:#A9B7BD; --error:#FF8A80; --online:#1B5E20; --offline:#37474F;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#05080A;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .phone{position:relative;max-width:430px;height:100vh;max-height:920px;margin:0 auto;background:var(--bg);overflow:hidden;border-left:1px solid #1b2429;border-right:1px solid #1b2429}
+  .badge{position:absolute;top:0;left:0;right:0;z-index:30;padding:5px 12px;text-align:center;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#0B0F12;background:var(--secondary);font-weight:800}
+  .screen{display:none;height:calc(100% - 68px);margin-top:22px;overflow-y:auto;padding:12px 12px 18px;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{display:block}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:24px;letter-spacing:-.02em;font-weight:800}
+  h2{font-size:16px;font-weight:750}
+  h3{font-size:13px;font-weight:700}
+  .muted{color:var(--muted)}
+  .small{font-size:11px;line-height:1.45}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 10px}
+  .card.flat{background:var(--surface2)}
+  .row{display:flex;align-items:center;gap:8px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .wrap{flex-wrap:wrap}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .btn{border:0;border-radius:999px;padding:9px 15px;font-size:12px;font-weight:750;cursor:pointer;background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+  .btn.primary{background:var(--primary);color:var(--on-primary);border-color:transparent}
+  .btn.danger{color:var(--error);border-color:#5b3434}
+  .btn.full{width:100%}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer}
+  .chip.active{border-color:var(--primary);background:rgba(77,208,225,.12);color:var(--primary)}
+  .status{background:var(--online);border-radius:12px;padding:10px 12px;margin-bottom:10px;color:white}
+  .status.off{background:var(--offline)}
+  .status b{font-size:12px;letter-spacing:.05em}
+  .status span{display:block;font-size:10px;opacity:.88;margin-top:3px}
+  .map{height:240px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#101a1f;position:relative;margin-bottom:10px}
+  .map svg{width:100%;height:100%;display:block}
+  .attrib{position:absolute;right:6px;bottom:4px;font-size:8px;color:#cfe3e8;background:rgba(0,0,0,.35);padding:2px 5px;border-radius:4px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 3px;text-align:center;min-width:0}
+  .stat label{display:block;font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat strong{display:block;font-size:11px;margin-top:3px;white-space:nowrap}
+  .controls{display:flex;gap:7px}
+  .controls .btn{flex:1}
+  .bottom-nav{position:absolute;bottom:0;left:0;right:0;height:68px;background:#0e1418;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:20}
+  .nav-btn{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;cursor:pointer}
+  .nav-btn .ico{font-size:19px;line-height:1}
+  .nav-btn.active{color:var(--primary)}
+  .title-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+  .activity{width:100%;text-align:left;color:var(--text);cursor:pointer}
+  .activity:active{transform:scale(.995)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--tertiary)}
+  .dot.warn{background:var(--secondary)}
+  .divider{height:1px;background:var(--line);margin:9px 0}
+  .slider{width:100%;accent-color:var(--primary)}
+  .switch{position:relative;display:inline-block;width:38px;height:21px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:#344047;border-radius:99px;transition:.2s}
+  .switch span:before{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#dbe6e9;transition:.2s}
+  .switch input:checked + span{background:var(--primary)}
+  .switch input:checked + span:before{transform:translateX(17px);background:#002027}
+  .field{width:100%;background:#0d1316;border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--text);font-size:12px}
+  .field::placeholder{color:#6f8087}
+  .ok{color:var(--tertiary)}
+  .bad{color:var(--error)}
+  .progress{height:5px;background:#263237;border-radius:99px;overflow:hidden;margin-top:7px}
+  .progress i{display:block;height:100%;background:var(--primary);border-radius:99px}
+  .detail{display:none}
+  .detail.show{display:block}
+  .chart{width:100%;height:88px;display:block}
+  .pr{display:inline-block;border:1px solid rgba(129,199,132,.45);color:var(--tertiary);border-radius:99px;padding:4px 9px;font-size:10px;margin:2px}
+  .hidden-by-preview{opacity:.55}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="badge">Local UI preview · not the compiled app</div>
+
+  <!-- LIVE -->
+  <main class="screen active" id="live">
+    <div class="status" id="statusBanner">
+      <b>ONLINE — Map synchronized</b>
+      <span>GPS active &nbsp;•&nbsp; 3 cached regions</span>
+    </div>
+
+    <div class="map" aria-label="Map preview">
+      <svg viewBox="0 0 390 240" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="240" fill="#101a1f"/>
+        <g stroke="#223038" stroke-width="10" fill="none">
+          <path d="M-20 40 L410 80"/><path d="M-10 170 L400 130"/>
+          <path d="M60 -10 L110 250"/><path d="M250 -10 L210 250"/><path d="M340 -10 L300 250"/>
+        </g>
+        <g stroke="#2d3c44" stroke-width="3" fill="none">
+          <path d="M-10 105 L400 200"/><path d="M160 -10 L140 250"/><path d="M-10 220 L410 20"/>
+        </g>
+        <path d="M52 205 L88 180 L124 190 L166 143 L206 155 L246 104 L292 122 L330 72"
+              fill="none" stroke="#4DD0E1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="330" cy="72" r="8" fill="#4DD0E1" stroke="#0B0F12" stroke-width="3"/>
+        <circle cx="330" cy="72" r="16" fill="rgba(77,208,225,.13)"/>
+      </svg>
+      <div class="attrib">© OpenStreetMap · OpenFreeMap</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><label>Distance</label><strong>0 m</strong></div>
+      <div class="stat"><label>Duration</label><strong>00:00:00</strong></div>
+      <div class="stat"><label>Current pace</label><strong>--:-- /km</strong></div>
+      <div class="stat"><label>Avg pace</label><strong>--:-- /km</strong></div>
+      <div class="stat"><label>Current speed</label><strong>0.0 km/h</strong></div>
+      <div class="stat"><label>Avg speed</label><strong>0.0 km/h</strong></div>
+      <div class="stat"><label>Elevation</label><strong>0 m</strong></div>
+      <div class="stat"><label>GPS accuracy</label><strong>±0 m</strong></div>
+    </div>
+
+    <div class="row wrap" style="margin-bottom:10px">
+      <button class="chip active" data-sport>Running</button>
+      <button class="chip" data-sport>Walking</button>
+      <button class="chip" data-sport>Cycling</button>
+      <button class="chip" data-sport>Hiking</button>
+      <button class="chip" data-sport>Other</button>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary">Start</button>
+    </div>
+  </main>
+
+  <!-- HISTORY -->
+  <main class="screen" id="history">
+    <div class="title-row">
+      <div>
+        <h1>History</h1>
+        <p class="muted small">Local activities only · no upload</p>
+      </div>
+      <button class="btn">Import GPX</button>
+    </div>
+    <div class="card flat small"><span class="dot"></span> Personal records: 2</div>
+
+    <div id="historyList">
+      <button class="card activity" data-activity="1">
+        <div class="between"><h3>Morning Run</h3><span class="muted small">Running</span></div>
+        <p class="small">5.24 km &nbsp;•&nbsp; 5:12 /km</p>
+        <p class="muted small">2026-11-27 07:14</p>
+      </button>
+      <button class="card activity" data-activity="2">
+        <div class="between"><h3>Riverside Ride</h3><span class="muted small">Cycling</span></div>
+        <p class="small">31.80 km &nbsp;•&nbsp; 2:48 /km</p>
+        <p class="muted small">2026-11-24 16:02</p>
+      </button>
+      <button class="card activity" data-activity="3">
+        <div class="between"><h3>Hill Trail</h3><span class="muted small">Hiking</span></div>
+        <p class="small">8.10 km &nbsp;•&nbsp; 10:35 /km</p>
+        <p class="muted small">2026-11-20 09:31</p>
+      </button>
+    </div>
+
+    <section class="detail" id="historyDetail">
+      <div class="between" style="margin-bottom:10px">
+        <button class="btn" id="detailBack">← Back</button>
+        <h2 id="detailTitle">Morning Run</h2>
+      </div>
+      <div class="card"><p class="small">5.24 km &nbsp;•&nbsp; 5:12 /km</p><p class="muted small">Saved after interruption</p></div>
+      <div class="map" style="height:170px">
+        <svg viewBox="0 0 390 170" preserveAspectRatio="xMidYMid slice">
+          <rect width="390" height="170" fill="#101a1f"/>
+          <g stroke="#223038" stroke-width="8" fill="none"><path d="M-10 40 L400 90"/><path d="M80 -10 L130 190"/><path d="M270 -10 L230 190"/></g>
+          <path d="M35 140 L75 120 L112 128 L150 92 L190 100 L230 60 L278 72 L330 35" fill="none" stroke="#4DD0E1" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">Elevation</h3>
+        <svg class="chart" viewBox="0 0 320 80"><polyline points="0,65 40,58 80,62 120,42 160,48 200,25 240,31 280,14 320,20" fill="none" stroke="#81C784" stroke-width="3"/></svg>
+        <h3 style="margin:8px 0 6px">Speed</h3>
+        <svg class="chart" viewBox="0 0 320 80"><polyline points="0,68 40,45 80,50 120,36 160,41 200,30 240,34 280,22 320,28" fill="none" stroke="#4DD0E1" stroke-width="3"/></svg>
+        <h3 style="margin:8px 0 6px">Pace</h3>
+        <svg class="chart" viewBox="0 0 320 80"><polyline points="0,25 40,42 80,38 120,52 160,46 200,58 240,54 280,66 320,60" fill="none" stroke="#FFB74D" stroke-width="3"/></svg>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:7px">Splits</h3>
+        <p class="small">1 &nbsp; 5:24 /km</p><p class="small">2 &nbsp; 5:11 /km</p><p class="small">3 &nbsp; 5:09 /km</p>
+        <div class="divider"></div>
+        <h3 style="margin-bottom:6px">Personal records</h3>
+        <span class="pr">Best 5 km</span><span class="pr">Fastest 1 km</span>
+      </div>
+      <div class="row wrap">
+        <button class="btn">Export GPX</button><button class="btn">Export JSON</button><button class="btn">Share</button><button class="btn danger">Delete</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MAP DATA -->
+  <main class="screen" id="mapdata">
+    <div class="title-row">
+      <div><h1>Map data</h1><p class="muted small">Offline regions stay on this device</p></div>
+    </div>
+
+    <div class="card">
+      <h3 class="muted small">ACTIVE SOURCE</h3>
+      <h2 style="margin:4px 0">OpenFreeMap Liberty</h2>
+      <p class="small muted">OpenFreeMap © OpenMapTiles Data from OpenStreetMap</p>
+      <p class="small ok" style="margin-top:6px">License: MIT / ODbL ↗</p>
+      <p class="small ok">Offline downloads permitted</p>
+      <p class="small muted">Automatic background prefetch disabled by provider terms</p>
+    </div>
+
+    <div class="row wrap" style="margin-bottom:10px">
+      <button class="chip active">Liberty</button><button class="chip">Dark</button><button class="chip">Terrain</button>
+      <button class="chip">Cycling</button><button class="chip">Hiking</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:9px">Custom satellite layer</h2>
+      <p class="small muted" style="margin-bottom:9px">Satellite imagery is not bundled. Add a legally usable XYZ raster source you are authorized to download.</p>
+      <input class="field" placeholder="Name" value="Custom satellite" />
+      <input class="field" placeholder="Tile URL ({z}/{x}/{y})" style="margin-top:7px" />
+      <input class="field" placeholder="Attribution" style="margin-top:7px" />
+      <input class="field" placeholder="License URL" style="margin-top:7px" />
+      <button class="btn full" style="margin-top:9px">Add satellite source</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:9px">Cache policy</h2>
+      <div class="between"><span class="small">Offline radius</span><strong class="small">25 km</strong></div>
+      <input class="slider" type="range" min="1" max="50" value="25" />
+      <div class="between"><span class="small">Cache quota</span><strong class="small">2048 MB</strong></div>
+      <div class="row"><button class="btn">−256 MB</button><button class="btn">+256 MB</button></div>
+      <div class="between" style="margin-top:8px"><span class="small">Expire after</span><strong class="small">30 days</strong></div>
+      <div class="row"><button class="btn">−1 day</button><button class="btn">+1 day</button></div>
+      <div class="divider"></div>
+      <div class="between"><span class="small">Wi-Fi only</span><label class="switch"><input type="checkbox" checked><span></span></label></div>
+      <div class="between"><span class="small">Charging only</span><label class="switch"><input type="checkbox"><span></span></label></div>
+      <div class="between"><span class="small">Allow mobile data</span><label class="switch"><input type="checkbox"><span></span></label></div>
+      <div class="between"><span class="small">Allow automatic nearby cache</span><label class="switch"><input type="checkbox" checked><span></span></label></div>
+      <p class="small muted" style="margin-top:7px">Bundled sources do not permit background prefetch, so downloads remain manual.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:9px">Download area</h2>
+      <p class="small muted">Location: not acquired</p>
+      <div class="row wrap" style="margin-top:8px"><button class="btn">Use my location</button><button class="btn primary">Download</button></div>
+      <div class="row wrap" style="margin-top:8px"><button class="btn">Pause</button><button class="btn">Resume</button><button class="btn">Verify</button><button class="btn danger">Delete cache</button></div>
+    </div>
+
+    <h2 style="margin:12px 0 8px">Cached chunks (3)</h2>
+    <div class="card"><div class="between"><h3>Ring 0 • z14 • 9102/5681</h3><span class="small ok">READY</span></div><p class="small muted">312/312 tiles • 1.8 MB</p></div>
+    <div class="card"><div class="between"><h3>Ring 1 • z12 • 2276/1421</h3><span class="small ok">READY</span></div><p class="small muted">148/148 tiles • 0.9 MB</p></div>
+    <div class="card"><div class="between"><h3>Ring 2 • z11 • 1138/711</h3><span class="small" style="color:var(--secondary)">DOWNLOADING</span></div><p class="small muted">74/120 tiles • 0.4 MB</p><div class="progress"><i style="width:62%"></i></div></div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main class="screen" id="settings">
+    <div class="title-row">
+      <div><h1>Settings</h1><p class="muted small">No account. No analytics. No upload.</p></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:9px">Recording</h2>
+      <div class="row"><button class="chip active">Metric</button><button class="chip">Imperial</button></div>
+      <div class="between" style="margin-top:11px"><span class="small">Body weight</span><strong class="small">72 kg</strong></div>
+      <input class="slider" type="range" min="20" max="250" value="72" />
+      <div class="between"><span class="small">GPS interval</span><strong class="small">1000 ms</strong></div>
+      <div class="row"><button class="btn">0.5s</button><button class="btn">1s</button><button class="btn">2s</button><button class="btn">5s</button></div>
+      <div class="between" style="margin-top:8px"><span class="small">Minimum GPS distance</span><strong class="small">3 m</strong></div>
+      <div class="row"><button class="btn">−1 m</button><button class="btn">+1 m</button></div>
+      <div class="divider"></div>
+      <div class="between"><span class="small">Auto-pause</span><label class="switch"><input type="checkbox" checked><span></span></label></div>
+      <div class="between"><span class="small">Pause speed</span><strong class="small">0.8 m/s</strong></div>
+      <input class="slider" type="range" min="0.1" max="3" step="0.1" value="0.8" />
+      <div class="row"><button class="btn">Shorter delay</button><button class="btn">Longer delay</button></div>
+      <div class="between" style="margin-top:9px"><span class="small">Dark theme</span><label class="switch"><input type="checkbox" checked><span></span></label></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:9px">Storage &amp; privacy</h2>
+      <p class="small">Database: 4.2 MB</p>
+      <p class="small">Offline maps: 12.7 MB</p>
+      <p class="small">Local backups: 1</p>
+      <div class="between" style="margin-top:8px"><span class="small">Include maps in backups</span><label class="switch"><input type="checkbox" checked><span></span></label></div>
+      <div class="row wrap" style="margin-top:9px"><button class="btn primary">Back up</button><button class="btn">Restore</button><button class="btn">Refresh</button></div>
+      <button class="btn danger full" style="margin-top:9px">Delete all local data</button>
+    </div>
+
+    <div class="card flat small muted">
+      <p>TrailLedger 0.1.0</p>
+      <p style="margin-top:5px">Map attribution and licenses are shown in Map Data. OpenStreetMap data is © OpenStreetMap contributors.</p>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="live"><span class="ico">▶</span><span>Live</span></button>
+    <button class="nav-btn" data-target="history"><span class="ico">↺</span><span>History</span></button>
+    <button class="nav-btn" data-target="mapdata"><span class="ico">◇</span><span>Map data</span></button>
+    <button class="nav-btn" data-target="settings"><span class="ico">⚙</span><span>Settings</span></button>
+  </nav>
+</div>
+
+<script>
+  const navButtons = [...document.querySelectorAll('.nav-btn')];
+  const screens = [...document.querySelectorAll('.screen')];
+  navButtons.forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.target;
+    screens.forEach(s => s.classList.toggle('active', s.id === id));
+    navButtons.forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('history').scrollTop = 0;
+  }));
+
+  document.querySelectorAll('[data-sport]').forEach(chip => chip.addEventListener('click', () => {
+    document.querySelectorAll('[data-sport]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+  }));
+
+  const list = document.getElementById('historyList');
+  const detail = document.getElementById('historyDetail');
+  document.querySelectorAll('[data-activity]').forEach(card => card.addEventListener('click', () => {
+    document.getElementById('detailTitle').textContent = card.querySelector('h3').textContent;
+    list.style.display = 'none';
+    detail.classList.add('show');
+    document.getElementById('history').scrollTop = 0;
+  }));
+  document.getElementById('detailBack').addEventListener('click', () => {
+    detail.classList.remove('show');
+    list.style.display = 'block';
+  });
+</script>
+</body>
+</html>
