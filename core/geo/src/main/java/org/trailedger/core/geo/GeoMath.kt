@@ -2,17 +2,20 @@ package org.trailedger.core.geo
 
 import kotlin.math.PI
 import kotlin.math.asin
+import kotlin.math.atan
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sinh
 import kotlin.math.sqrt
-import kotlin.math.toRadians
 
 object GeoMath {
     const val EARTH_RADIUS_METERS = 6_371_008.8
+
+    private fun Double.toRadians(): Double = this * PI / 180.0
 
     data class Bounds(val south: Double, val west: Double, val north: Double, val east: Double)
 
