@@ -257,14 +257,23 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
             }
             if (visibleActivities.isEmpty()) {
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(24.dp)) {
+                    PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            ) {
+                                Text(
+                                    "◎",
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Spacer(Modifier.height(14.dp))
                             Text(
                                 "No activities yet",
                                 style = MaterialTheme.typography.titleMedium,
@@ -478,12 +487,7 @@ private fun DetailScreen(
         ) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
+            PremiumCard {
                 Column(
                     Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
