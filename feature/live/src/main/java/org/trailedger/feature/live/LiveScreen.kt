@@ -12,15 +12,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.trailedger.core.model.NetworkStatus
@@ -53,6 +60,7 @@ fun LiveScreen(viewModel: LiveViewModel = viewModel()) {
     val styleUrl by viewModel.styleUrl.collectAsState()
     var selectedSport by remember { mutableStateOf(SportType.RUNNING) }
     var permissionMessage by remember { mutableStateOf<String?>(null) }
+    var threeD by remember { mutableStateOf(true) }
 
     val permissions = remember {
         buildList {
@@ -83,28 +91,107 @@ fun LiveScreen(viewModel: LiveViewModel = viewModel()) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         StatusBanner(state)
-        LiveMapView(
-            points = points,
-            current = state.lastSample,
-            styleUrl = styleUrl,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        )
+
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            LiveMapView(
+                points = points,
+                current = state.lastSample,
+                styleUrl = styleUrl,
+                threeD = threeD,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            FilterChip(
+                selected = threeD,
+                onClick = { threeD = !threeD },
+                label = { Text(if (threeD) "3D" else "2D", fontWeight = FontWeight.Bold) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    labelColor = MaterialTheme.colorScheme.onSurface
+                ),
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
+            )
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+            ) {
+                Text(
+                    text = if (state.recordingState == RecordingState.RECORDING) "LIVE ROUTE" else "ROUTE READY",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                ),
+                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Column {
+                        Text(
+                            "DISTANCE",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            formatDistance(state.stats.distanceMeters, settings.useMetricUnits),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Column {
+                        Text(
+                            "DURATION",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            formatDuration(state.stats.elapsedTimeMillis),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
         StatsPanel(state, settings.useMetricUnits)
+
         LazyRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(SportType.entries) { sport ->
                 FilterChip(
                     selected = sport == selectedSport,
                     onClick = { selectedSport = sport },
+                    enabled = state.recordingState == RecordingState.IDLE,
                     label = { Text(sport.label) },
-                    enabled = state.recordingState == RecordingState.IDLE
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        selectedLabelColor = MaterialTheme.colorScheme.primary
+                    )
                 )
             }
         }
+
         Controls(state, ::beginRecording, viewModel)
         permissionMessage?.let { message ->
             Text(
@@ -135,7 +222,7 @@ fun LiveScreen(viewModel: LiveViewModel = viewModel()) {
 @Composable
 private fun StatusBanner(state: RecordingUiState) {
     val online = state.networkStatus == NetworkStatus.ONLINE
-    val color = if (online) Color(0xFF1B5E20) else Color(0xFF37474F)
+    val dot = if (online) Color(0xFF62C476) else Color(0xFF9AA4AA)
     val stateLabel = when (state.recordingState) {
         RecordingState.IDLE -> "READY"
         RecordingState.RECORDING -> "RECORDING"
@@ -143,27 +230,47 @@ private fun StatusBanner(state: RecordingUiState) {
         RecordingState.INTERRUPTED -> "RECOVERY"
     }
     Card(
-        colors = CardDefaults.cardColors(containerColor = color),
-        modifier = Modifier.fillMaxWidth()
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text(
-                text = if (online) "ONLINE — Map data may refresh" else "OFFLINE — Recording stays local",
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            Text(
-                text = buildString {
-                    append(stateLabel)
-                    append("  •  ")
-                    append(if (state.gpsEnabled) "GPS active" else "GPS unavailable")
-                    append("  •  ")
-                    append("${state.cachedChunks} cached regions")
-                    state.message?.let { append("  •  $it") }
-                },
-                color = Color.White.copy(alpha = 0.85f),
-                style = MaterialTheme.typography.bodySmall
-            )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+        ) {
+            Surface(shape = CircleShape, color = dot) {
+                Box(Modifier.size(8.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = if (online) "ONLINE — Map data may refresh" else "OFFLINE — Recording stays local",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = buildString {
+                        append(stateLabel)
+                        append("  •  ")
+                        append(if (state.gpsEnabled) "GPS active" else "GPS unavailable")
+                        append("  •  ")
+                        append("${state.cachedChunks} cached regions")
+                        state.message?.let { append("  •  $it") }
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp
+                )
+            }
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                Text(
+                    text = if (online) "ONLINE" else "OFFLINE",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }
@@ -184,21 +291,45 @@ private fun StatsPanel(state: RecordingUiState, metric: Boolean) {
         "Elevation" to formatAltitude(stats.smoothedAltitudeMeters ?: 0.0, metric),
         "GPS accuracy" to "±${formatAltitude(stats.averageAccuracyMeters.toDouble(), metric)}"
     )
-    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
         rows.chunked(4).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (label, value) -> StatCard(label, value, Modifier.weight(1f)) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEachIndexed { index, (label, value) ->
+                    StatCard(
+                        label = label,
+                        value = value,
+                        highlight = index == 0,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier) {
-        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = MaterialTheme.typography.labelSmall)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+private fun StatCard(label: String, value: String, highlight: Boolean, modifier: Modifier = Modifier) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                label.uppercase(),
+                fontSize = 8.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                value,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
@@ -209,21 +340,61 @@ private fun Controls(
     onStart: () -> Unit,
     viewModel: LiveViewModel
 ) {
+    val primaryColors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    )
+    val outlinedColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = MaterialTheme.colorScheme.onSurface
+    )
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         when (state.recordingState) {
-            RecordingState.IDLE -> Button(onClick = onStart, modifier = Modifier.weight(1f)) { Text("Start") }
+            RecordingState.IDLE -> Button(
+                onClick = onStart,
+                modifier = Modifier.weight(1f),
+                colors = primaryColors,
+                shape = RoundedCornerShape(14.dp)
+            ) { Text("Start", fontWeight = FontWeight.Bold) }
+
             RecordingState.RECORDING -> {
-                OutlinedButton(onClick = { viewModel.pause() }, modifier = Modifier.weight(1f)) { Text("Pause") }
-                OutlinedButton(onClick = { viewModel.lap() }, modifier = Modifier.weight(1f)) { Text("Lap") }
-                Button(onClick = { viewModel.finish() }, modifier = Modifier.weight(1f)) { Text("Finish") }
+                OutlinedButton(
+                    onClick = { viewModel.pause() },
+                    modifier = Modifier.weight(1f),
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Pause") }
+                OutlinedButton(
+                    onClick = { viewModel.lap() },
+                    modifier = Modifier.weight(1f),
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Lap") }
+                Button(
+                    onClick = { viewModel.finish() },
+                    modifier = Modifier.weight(1f),
+                    colors = primaryColors,
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Finish", fontWeight = FontWeight.Bold) }
             }
+
             RecordingState.PAUSED -> {
-                Button(onClick = { viewModel.resume() }, modifier = Modifier.weight(1f)) { Text("Resume") }
-                OutlinedButton(onClick = { viewModel.finish() }, modifier = Modifier.weight(1f)) { Text("Finish") }
+                Button(
+                    onClick = { viewModel.resume() },
+                    modifier = Modifier.weight(1f),
+                    colors = primaryColors,
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Resume", fontWeight = FontWeight.Bold) }
+                OutlinedButton(
+                    onClick = { viewModel.finish() },
+                    modifier = Modifier.weight(1f),
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Finish") }
             }
+
             RecordingState.INTERRUPTED -> Box(modifier = Modifier.weight(1f))
         }
     }

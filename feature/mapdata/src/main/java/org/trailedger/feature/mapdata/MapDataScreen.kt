@@ -4,19 +4,31 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -84,10 +96,24 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
         if (granted) viewModel.useCurrentLocation() else locationLauncher.launch(locationPermissions)
     }
 
-    LazyColumn(Modifier.fillMaxWidth()) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 32.dp)
+    ) {
         item {
-            Column(Modifier.padding(16.dp)) {
-                Text("Map data", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp)) {
+                Text(
+                    "MAP SOURCES & OFFLINE REGIONS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    "Map data",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(6.dp))
                 Text(
                     "Offline regions are stored only on this device. No map tile request is made for GPS recording.",
                     style = MaterialTheme.typography.bodySmall,
@@ -97,33 +123,74 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
         }
 
         item {
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Active source", style = MaterialTheme.typography.labelMedium)
-                    Text(provider?.name ?: "Loading…", style = MaterialTheme.typography.titleMedium)
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Column(
+                    Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "Active source",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                    )
+                    Text(
+                        provider?.name ?: "Loading…",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     if (provider != null) {
-                        Text("Attribution: ${provider.attribution}", style = MaterialTheme.typography.bodySmall)
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.22f)
+                                )
+                        )
+                        Text(
+                            "Attribution: ${provider.attribution}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                         Text(
                             "License: ${provider.licenseName}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.clickable {
                                 MapDataViewModel.openLicense(context, provider.licenseUrl)
                             }
                         )
-                        Text(
-                            if (provider.allowsOfflineDownload) "Offline downloads permitted" else "Offline downloads not permitted",
-                            color = if (provider.allowsOfflineDownload) Color(0xFF81C784) else MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Text(
-                            if (provider.allowsBackgroundPrefetch) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val statusAccent = if (provider.allowsOfflineDownload) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            }
+                            StatusPill(
+                                text = if (provider.allowsOfflineDownload) {
+                                    "Offline downloads permitted"
+                                } else {
+                                    "Offline downloads not permitted"
+                                },
+                                containerColor = statusAccent.copy(alpha = 0.2f),
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                        StatusPill(
+                            text = if (provider.allowsBackgroundPrefetch) {
                                 "Provider permits background prefetch"
                             } else {
                                 "Automatic background prefetch disabled by provider terms"
                             },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                         )
                     }
                 }
@@ -131,136 +198,221 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
         }
 
         item {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
-                providers.forEach { item ->
-                    FilterChip(
-                        selected = item.id == settings.activeMapProviderId,
-                        onClick = { viewModel.setActiveProvider(item.id) },
-                        label = { Text(item.name) }
-                    )
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    providers.forEach { providerItem ->
+                        FilterChip(
+                            selected = providerItem.id == settings.activeMapProviderId,
+                            onClick = { viewModel.setActiveProvider(providerItem.id) },
+                            label = { Text(providerItem.name) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
                 }
             }
         }
 
         item {
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Custom satellite layer", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        "Satellite imagery is not bundled because licenses vary. Add a legally usable HTTPS XYZ raster source you are authorized to download.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = satelliteName,
-                        onValueChange = { satelliteName = it },
-                        label = { Text("Name") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = satelliteUrl,
-                        onValueChange = { satelliteUrl = it },
-                        label = { Text("Tile URL ({z}/{x}/{y})") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = satelliteAttribution,
-                        onValueChange = { satelliteAttribution = it },
-                        label = { Text("Attribution") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = satelliteLicense,
-                        onValueChange = { satelliteLicense = it },
-                        label = { Text("License URL") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    OutlinedButton(onClick = {
+            SectionCard(title = "Custom satellite layer", kicker = "ADD A SOURCE") {
+                Text(
+                    "Satellite imagery is not bundled because licenses vary. Add a legally usable HTTPS XYZ raster source you are authorized to download.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = satelliteName,
+                    onValueChange = { satelliteName = it },
+                    label = { Text("Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                OutlinedTextField(
+                    value = satelliteUrl,
+                    onValueChange = { satelliteUrl = it },
+                    label = { Text("Tile URL ({z}/{x}/{y})") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                OutlinedTextField(
+                    value = satelliteAttribution,
+                    onValueChange = { satelliteAttribution = it },
+                    label = { Text("Attribution") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                OutlinedTextField(
+                    value = satelliteLicense,
+                    onValueChange = { satelliteLicense = it },
+                    label = { Text("License URL") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                Button(
+                    onClick = {
                         viewModel.addSatelliteSource(
                             satelliteName,
                             satelliteUrl,
                             satelliteAttribution,
                             satelliteLicense
                         )
-                    }) { Text("Add satellite source") }
-                }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Add satellite source") }
             }
         }
 
         item {
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Offline radius: ${radius} km", style = MaterialTheme.typography.titleSmall)
-                    Slider(
-                        value = radius.toFloat(),
-                        onValueChange = { radius = it.roundToInt().coerceIn(1, 50) },
-                        valueRange = 1f..50f,
-                        steps = 48,
-                        onValueChangeFinished = { viewModel.setRadius(radius) }
-                    )
-                    Text("Cache quota: ${settings.mapCacheQuotaMb} MB", style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { viewModel.setQuota(settings.mapCacheQuotaMb - 256) }) { Text("-256 MB") }
-                        OutlinedButton(onClick = { viewModel.setQuota(settings.mapCacheQuotaMb + 256) }) { Text("+256 MB") }
-                    }
-                    Text("Expire after: ${settings.mapCacheTtlDays} days", style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { viewModel.setTtl(settings.mapCacheTtlDays - 1) }) { Text("-1 day") }
-                        OutlinedButton(onClick = { viewModel.setTtl(settings.mapCacheTtlDays + 1) }) { Text("+1 day") }
-                    }
-                    ToggleRow("Wi-Fi only", settings.wifiOnlyDownloads) { viewModel.setWifiOnly(it) }
-                    ToggleRow("Charging only", settings.chargingOnlyDownloads) { viewModel.setChargingOnly(it) }
-                    ToggleRow("Allow mobile data", settings.allowMobileDataDownloads) { viewModel.setMobileData(it) }
-                    ToggleRow("Allow automatic nearby cache", settings.autoCacheEnabled) { viewModel.setAutomaticCache(it) }
-                    Text(
-                        if (settings.autoCacheEnabled) {
-                            "Bundled sources do not permit background prefetch, so downloads remain manual."
-                        } else {
-                            "Automatic prefetch is off. Download manually below; no background tile fetching occurs."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            SectionCard(title = "Offline storage", kicker = "CACHE SETTINGS") {
+                Text(
+                    "Offline radius: ${radius} km",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Slider(
+                    value = radius.toFloat(),
+                    onValueChange = { radius = it.roundToInt().coerceIn(1, 50) },
+                    valueRange = 1f..50f,
+                    steps = 48,
+                    onValueChangeFinished = { viewModel.setRadius(radius) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                SectionDivider()
+
+                Text("Cache quota: ${settings.mapCacheQuotaMb} MB", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { viewModel.setQuota(settings.mapCacheQuotaMb - 256) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("-256 MB") }
+                    OutlinedButton(
+                        onClick = { viewModel.setQuota(settings.mapCacheQuotaMb + 256) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("+256 MB") }
                 }
+                SectionDivider()
+
+                Text("Expire after: ${settings.mapCacheTtlDays} days", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { viewModel.setTtl(settings.mapCacheTtlDays - 1) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("-1 day") }
+                    OutlinedButton(
+                        onClick = { viewModel.setTtl(settings.mapCacheTtlDays + 1) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("+1 day") }
+                }
+                SectionDivider()
+
+                ToggleRow("Wi-Fi only", settings.wifiOnlyDownloads) { viewModel.setWifiOnly(it) }
+                SectionDivider()
+                ToggleRow("Charging only", settings.chargingOnlyDownloads) { viewModel.setChargingOnly(it) }
+                SectionDivider()
+                ToggleRow("Allow mobile data", settings.allowMobileDataDownloads) { viewModel.setMobileData(it) }
+                SectionDivider()
+                ToggleRow("Allow automatic nearby cache", settings.autoCacheEnabled) { viewModel.setAutomaticCache(it) }
+                SectionDivider()
+
+                Text(
+                    if (settings.autoCacheEnabled) {
+                        "Bundled sources do not permit background prefetch, so downloads remain manual."
+                    } else {
+                        "Automatic prefetch is off. Download manually below; no background tile fetching occurs."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
         item {
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Download area", style = MaterialTheme.typography.titleSmall)
-                    val fix = location
+            SectionCard(title = "Download area", kicker = "OFFLINE REGIONS") {
+                val fix = location
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
                     Text(
                         if (fix == null) "Location: not acquired" else
                             "Location: %.4f, %.4f".format(fix.first, fix.second),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                val block = viewModel.blockedReason()
+                if (block.isNotEmpty()) {
+                    Text(
+                        "Blocked: $block",
+                        color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    val block = viewModel.blockedReason()
-                    if (block.isNotEmpty()) {
-                        Text("Blocked: $block", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { findLocation() }) { Text("Use my location") }
-                        Button(
-                            onClick = { viewModel.downloadHere(radius) },
-                            enabled = !busy && location != null && block.isEmpty()
-                        ) { Text(if (busy) "Downloading…" else "Download") }
-                    }
-                    if (busy) CircularProgressIndicator()
-                    message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { viewModel.pauseAll() }) { Text("Pause") }
-                        OutlinedButton(onClick = { viewModel.resumeAll() }) { Text("Resume") }
-                        OutlinedButton(onClick = { viewModel.revalidate() }) { Text("Verify") }
-                        OutlinedButton(onClick = { confirmDelete = true }) { Text("Delete cache") }
-                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { findLocation() },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Use my location") }
+                    Button(
+                        onClick = { viewModel.downloadHere(radius) },
+                        enabled = !busy && location != null && block.isEmpty(),
+                        modifier = Modifier.weight(1f)
+                    ) { Text(if (busy) "Downloading…" else "Download") }
+                }
+                if (busy) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                message?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                SectionDivider()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { viewModel.pauseAll() },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Pause") }
+                    OutlinedButton(
+                        onClick = { viewModel.resumeAll() },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Resume") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { viewModel.revalidate() },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Verify") }
+                    OutlinedButton(
+                        onClick = { confirmDelete = true },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
+                        )
+                    ) { Text("Delete cache") }
                 }
             }
         }
@@ -269,6 +421,7 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
             Text(
                 "Cached chunks (${chunks.size})",
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
@@ -279,13 +432,29 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete offline map cache?") },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            title = {
+                Text(
+                    "Delete offline map cache?",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = { Text("This removes downloaded regions for the active provider from this device.") },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteCache()
-                    confirmDelete = false
-                }) { Text("Delete") }
+                Button(
+                    onClick = {
+                        viewModel.deleteCache()
+                        confirmDelete = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) { Text("Delete") }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
         )
@@ -293,9 +462,75 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
 }
 
 @Composable
+private fun SectionCard(
+    title: String,
+    kicker: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
+        Column(
+            Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    kicker,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SectionDivider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+    )
+}
+
+@Composable
+private fun StatusPill(
+    text: String,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = contentColor,
+        modifier = modifier
+            .background(containerColor, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    )
+}
+
+@Composable
 private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -306,20 +541,44 @@ private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 
 @Composable
 private fun ChunkRow(chunk: MapChunk) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        Column(Modifier.padding(12.dp)) {
-            Text(
-                "Ring ${chunk.priorityRing}  •  z${chunk.zoom}  •  ${chunk.x}/${chunk.y}",
-                style = MaterialTheme.typography.titleSmall
-            )
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
+        Column(
+            Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val statusColor = when (chunk.status) {
+                ChunkStatus.READY -> MaterialTheme.colorScheme.tertiary
+                ChunkStatus.FAILED -> MaterialTheme.colorScheme.error
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "Ring ${chunk.priorityRing}  •  z${chunk.zoom}  •  ${chunk.x}/${chunk.y}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .background(statusColor, RoundedCornerShape(50))
+                )
+            }
             Text(
                 "${chunk.status.name}  •  ${chunk.completedTiles}/${chunk.totalTiles} tiles  •  ${formatBytes(chunk.bytes)}",
                 style = MaterialTheme.typography.bodySmall,
-                color = when (chunk.status) {
-                    ChunkStatus.READY -> Color(0xFF81C784)
-                    ChunkStatus.FAILED -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                color = statusColor
             )
             if (chunk.totalTiles > 0 && chunk.status != ChunkStatus.READY) {
                 @Suppress("DEPRECATION")
