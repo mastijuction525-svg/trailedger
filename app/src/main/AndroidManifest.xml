@@ -18,7 +18,9 @@
         android:name=".TrailLedgerApplication"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
-        android:label="TrailLedger"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.TrailLedger">
 
