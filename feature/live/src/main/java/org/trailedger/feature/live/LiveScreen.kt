@@ -45,6 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.trailedger.core.designsystem.MetricTile
+import org.trailedger.core.designsystem.PrimaryActionButton
+import org.trailedger.core.designsystem.PulseDot
+import org.trailedger.core.designsystem.SecondaryActionButton
+import org.trailedger.core.designsystem.SectionLabel
+import org.trailedger.core.designsystem.TrailColors
 import org.trailedger.core.model.NetworkStatus
 import org.trailedger.core.model.SportType
 import org.trailedger.core.recording.RecordingState
@@ -239,9 +245,7 @@ private fun StatusBanner(state: RecordingUiState) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
-            Surface(shape = CircleShape, color = dot) {
-                Box(Modifier.size(8.dp))
-            }
+            PulseDot(active = state.recordingState == RecordingState.RECORDING, color = dot)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = if (online) "ONLINE — Map data may refresh" else "OFFLINE — Recording stays local",
@@ -309,29 +313,12 @@ private fun StatsPanel(state: RecordingUiState, metric: Boolean) {
 
 @Composable
 private fun StatCard(label: String, value: String, highlight: Boolean, modifier: Modifier = Modifier) {
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    MetricTile(
+        label = label,
+        value = value,
+        accent = highlight,
         modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                label.uppercase(),
-                fontSize = 8.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                value,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
+    )
 }
 
 @Composable
@@ -340,59 +327,46 @@ private fun Controls(
     onStart: () -> Unit,
     viewModel: LiveViewModel
 ) {
-    val primaryColors = ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary
-    )
-    val outlinedColors = ButtonDefaults.outlinedButtonColors(
-        contentColor = MaterialTheme.colorScheme.onSurface
-    )
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         when (state.recordingState) {
-            RecordingState.IDLE -> Button(
+            RecordingState.IDLE -> PrimaryActionButton(
+                text = "Start",
                 onClick = onStart,
-                modifier = Modifier.weight(1f),
-                colors = primaryColors,
-                shape = RoundedCornerShape(14.dp)
-            ) { Text("Start", fontWeight = FontWeight.Bold) }
+                modifier = Modifier.weight(1f)
+            )
 
             RecordingState.RECORDING -> {
-                OutlinedButton(
+                SecondaryActionButton(
+                    text = "Pause",
                     onClick = { viewModel.pause() },
-                    modifier = Modifier.weight(1f),
-                    colors = outlinedColors,
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Pause") }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f)
+                )
+                SecondaryActionButton(
+                    text = "Lap",
                     onClick = { viewModel.lap() },
-                    modifier = Modifier.weight(1f),
-                    colors = outlinedColors,
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Lap") }
-                Button(
+                    modifier = Modifier.weight(1f)
+                )
+                PrimaryActionButton(
+                    text = "Finish",
                     onClick = { viewModel.finish() },
-                    modifier = Modifier.weight(1f),
-                    colors = primaryColors,
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Finish", fontWeight = FontWeight.Bold) }
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             RecordingState.PAUSED -> {
-                Button(
+                PrimaryActionButton(
+                    text = "Resume",
                     onClick = { viewModel.resume() },
-                    modifier = Modifier.weight(1f),
-                    colors = primaryColors,
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Resume", fontWeight = FontWeight.Bold) }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f)
+                )
+                SecondaryActionButton(
+                    text = "Finish",
                     onClick = { viewModel.finish() },
-                    modifier = Modifier.weight(1f),
-                    colors = outlinedColors,
-                    shape = RoundedCornerShape(14.dp)
-                ) { Text("Finish") }
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             RecordingState.INTERRUPTED -> Box(modifier = Modifier.weight(1f))

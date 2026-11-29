@@ -33,10 +33,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -54,7 +60,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.trailedger.core.designsystem.PremiumCard
+import org.trailedger.core.designsystem.SectionLabel
 import org.trailedger.core.model.SportType
 import org.trailedger.feature.live.LiveMapView
 import java.util.Calendar
@@ -362,6 +371,8 @@ private fun DetailScreen(
     val styleUrl by viewModel.styleUrl.collectAsState()
     var pendingExport by remember { mutableStateOf<Pair<String, String>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var replayIndex by remember { mutableStateOf(0) }
+    var replayPlaying by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("*/*")
@@ -374,6 +385,18 @@ private fun DetailScreen(
     }
 
     LaunchedEffect(activityId) { viewModel.load(activityId) }
+    LaunchedEffect(detail.points.size) {
+        replayIndex = (detail.points.size - 1).coerceAtLeast(0)
+        replayPlaying = false
+    }
+    LaunchedEffect(replayPlaying, detail.points.size) {
+        if (!replayPlaying || detail.points.size < 2) return@LaunchedEffect
+        while (replayIndex < detail.points.lastIndex) {
+            delay(90L)
+            replayIndex++
+        }
+        replayPlaying = false
+    }
 
     val summary = detail.summary
     if (summary == null) {
@@ -478,22 +501,52 @@ private fun DetailScreen(
             }
         }
         item {
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                LiveMapView(
-                    points = detail.points,
-                    current = detail.points.lastOrNull(),
-                    styleUrl = styleUrl,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(10.dp)
-                        .height(260.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                )
+            PremiumCard {
+                Column(Modifier.fillMaxWidth()) {
+                    LiveMapView(
+                        points = detail.points.take(replayIndex + 1),
+                        current = detail.points.getOrNull(replayIndex),
+                        styleUrl = styleUrl,
+                        threeD = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp)
+                            .height(260.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                    )
+                    if (detail.points.size > 1) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = {
+                                if (replayIndex >= detail.points.lastIndex) replayIndex = 0
+                                replayPlaying = !replayPlaying
+                            }) {
+                                Icon(
+                                    imageVector = if (replayPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                    contentDescription = if (replayPlaying) "Pause replay" else "Play replay",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            SectionLabel("Route replay", Modifier.weight(1f))
+                            Text(
+                                "${replayIndex + 1}/${detail.points.size}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Slider(
+                            value = replayIndex.toFloat(),
+                            onValueChange = { replayIndex = it.toInt().coerceIn(0, detail.points.lastIndex) },
+                            valueRange = 0f..detail.points.lastIndex.toFloat(),
+                            modifier = Modifier.padding(horizontal = 14.dp)
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
+                }
             }
         }
         item {

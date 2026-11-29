@@ -41,6 +41,7 @@ dependencies {
     implementation(project(":core:recording"))
     implementation(project(":core:export"))
     implementation(project(":core:maps"))
+    implementation(project(":core:designsystem"))
     implementation(project(":feature:live"))
     implementation(project(":feature:history"))
     implementation(project(":feature:mapdata"))
