@@ -99,7 +99,7 @@ private class MapHolder {
         val camera = CameraPosition.Builder()
             .target(target)
             .zoom(15.5)
-            .pitch(if (threeD) 55.0 else 0.0)
+            .tilt(if (threeD) 55.0 else 0.0)
             .bearing(if (threeD) bearing else 0.0)
             .build()
         runCatching { map.easeCamera(CameraUpdateFactory.newCameraPosition(camera), 700) }

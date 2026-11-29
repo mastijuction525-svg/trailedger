@@ -90,7 +90,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val mapBytes = runCatching { mapRepository.totalBytes() }.getOrDefault(0L)
         val backups = runCatching { database.miscDao().observeBackups().first().size }.getOrDefault(0)
         val dbBytes = runCatching {
-            val path = database.openHelper.writableDatabase.path
+            val path = database.openHelper.writableDatabase.path ?: return@runCatching 0L
             listOf(File(path), File("$path-wal"), File("$path-shm")).sumOf { file ->
                 if (file.exists()) file.length() else 0L
             }
