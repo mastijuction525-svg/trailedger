@@ -458,8 +458,9 @@ private fun DetailScreen(
     }
     LaunchedEffect(replayPlaying, detail.points.size) {
         if (!replayPlaying || detail.points.size < 2) return@LaunchedEffect
+        val frameDelay = (8_000L / detail.points.size).coerceIn(8L, 90L)
         while (replayIndex < detail.points.lastIndex) {
-            delay(90L)
+            delay(frameDelay)
             replayIndex++
         }
         replayPlaying = false
