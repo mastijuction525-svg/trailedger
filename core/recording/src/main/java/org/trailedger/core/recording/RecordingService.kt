@@ -21,11 +21,15 @@ import org.trailedger.core.model.SportType
 class RecordingService : Service() {
     private val coordinator: RecordingCoordinator get() = RecordingCoordinator.get(this)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val locationSource = AndroidLocationSource(this)
-    private val networkMonitor = NetworkMonitor(this)
+    // Service field initializers run before attachBaseContext(); creating these
+    // helpers there would pass a Context whose base context is still null.
+    private lateinit var locationSource: AndroidLocationSource
+    private lateinit var networkMonitor: NetworkMonitor
 
     override fun onCreate() {
         super.onCreate()
+        locationSource = AndroidLocationSource(this)
+        networkMonitor = NetworkMonitor(this)
         RecordingNotification.createChannel(this)
         startForegroundWithType(RecordingNotification.build(this, coordinator.state.value, notificationIntents()))
         networkMonitor.start()
@@ -75,8 +79,8 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
-        locationSource.stop()
-        networkMonitor.stop()
+        if (::locationSource.isInitialized) locationSource.stop()
+        if (::networkMonitor.isInitialized) networkMonitor.stop()
         scope.cancel()
         super.onDestroy()
     }
