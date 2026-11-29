@@ -224,6 +224,37 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            item {
+                PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        SectionLabel("Milestones")
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AchievementBadge(
+                                label = "First outing",
+                                unlocked = activities.isNotEmpty(),
+                                glyph = "1",
+                                modifier = Modifier.weight(1f)
+                            )
+                            AchievementBadge(
+                                label = "10K club",
+                                unlocked = activities.any { it.distanceMeters >= 10_000.0 },
+                                glyph = "10",
+                                modifier = Modifier.weight(1f)
+                            )
+                            AchievementBadge(
+                                label = "Weekly rhythm",
+                                unlocked = weeklyActivities.size >= 3,
+                                glyph = "3",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
             if (visibleActivities.isEmpty()) {
                 item {
                     Card(
@@ -345,6 +376,52 @@ private fun SummaryCard(label: String, value: String, modifier: Modifier = Modif
                 fontWeight = FontWeight.Bold
             )
         }
+    }
+}
+
+@Composable
+private fun AchievementBadge(
+    label: String,
+    unlocked: Boolean,
+    glyph: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.heightIn(min = 88.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = if (unlocked) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
+        ) {
+            Text(
+                glyph,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (unlocked) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (unlocked) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 2
+        )
     }
 }
 

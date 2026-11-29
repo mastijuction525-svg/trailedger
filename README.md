@@ -71,7 +71,7 @@ The workflow installs JDK 17, Android SDK platform 35 with build tools 35.0.0, a
 
 ## UI design system
 
-`core:designsystem` holds the app's shared dark-first theme, spacing/radius tokens, and reusable Compose components (`BrandMark`, `SectionLabel`, `PremiumCard`, `MetricTile`, `StatusPill`, `PulseDot`, and action buttons). The app shell, Live, and History consume this module so the core design language stays consistent; Settings and Map Data follow the same tokens. The Live screen uses a tilted MapLibre camera for its 3D route view, and History detail includes a scrubbable route replay. No Strava assets, private APIs, or paid features are used.
+`core:designsystem` holds the app's shared dark-first theme, spacing/radius tokens, and reusable Compose components (`BrandMark`, `SectionLabel`, `PremiumCard`, `MetricTile`, `StatusPill`, `PulseDot`, and action buttons). The app shell, Live, History, Settings, and Map Data consume this module so the core design language stays consistent. The History feed includes offline milestone badges and the detail screen includes route replay plus elevation/speed/pace charts derived only from local GPS samples. The Live screen uses a tilted MapLibre camera for its 3D route view, and History detail includes a scrubbable route replay. No Strava assets, private APIs, or paid features are used.
 
 Default map style: **OpenFreeMap** (`https://tiles.openfreemap.org/styles/...`).
 

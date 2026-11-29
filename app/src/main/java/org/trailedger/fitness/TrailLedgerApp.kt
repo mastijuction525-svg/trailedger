@@ -2,6 +2,7 @@ package org.trailedger.fitness
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.map
 import org.trailedger.core.database.AppDatabase
 import org.trailedger.core.designsystem.BrandMark
+import org.trailedger.core.designsystem.StatusPill
 import org.trailedger.feature.history.HistoryScreen
 import org.trailedger.feature.live.LiveScreen
 import org.trailedger.feature.mapdata.MapDataScreen
@@ -78,7 +80,7 @@ fun TrailLedgerApp() {
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 BrandMark()
-                                Spacer(Modifier.padding(horizontal = 8.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = "TRAILLEDGER",
                                     fontSize = 15.sp,
@@ -87,18 +89,11 @@ fun TrailLedgerApp() {
                             }
                         },
                         actions = {
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                shape = MaterialTheme.shapes.small
-                            ) {
-                                Text(
-                                    text = "LOCAL ONLY",
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            StatusPill(
+                                text = "LOCAL ONLY",
+                                active = true,
+                                modifier = Modifier.padding(end = 12.dp)
+                            )
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background,
