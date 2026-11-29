@@ -42,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.trailedger.core.designsystem.BrandHeader
+import org.trailedger.core.designsystem.PremiumCard
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
@@ -74,33 +76,18 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
     ) {
         item {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp)) {
-                Text(
-                    "PREFERENCES",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    "Settings",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "No account. No analytics. No upload. Your data stays on this device unless you export it.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                BrandHeader(
+                    kicker = "PREFERENCES",
+                    title = "Settings",
+                    subtitle = "No account. No analytics. No upload. Your data stays on this device unless you export it."
                 )
             }
         }
 
         item {
-            Card(
+            PremiumCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                accent = true
             ) {
                 Row(
                     Modifier.padding(20.dp),
@@ -132,7 +119,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel()) {
                         Text(
                             "Private by default. Export only when you choose.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

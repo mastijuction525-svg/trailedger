@@ -52,6 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.trailedger.core.designsystem.BrandHeader
+import org.trailedger.core.designsystem.PremiumCard
 import org.trailedger.core.model.ChunkStatus
 import org.trailedger.core.model.MapChunk
 import kotlin.math.roundToInt
@@ -103,33 +105,18 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
     ) {
         item {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp)) {
-                Text(
-                    "MAP SOURCES & OFFLINE REGIONS",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    "Map data",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Offline regions are stored only on this device. No map tile request is made for GPS recording.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                BrandHeader(
+                    kicker = "MAP SOURCES & OFFLINE REGIONS",
+                    title = "Map data",
+                    subtitle = "Offline regions are stored only on this device. No map tile request is made for GPS recording."
                 )
             }
         }
 
         item {
-            Card(
+            PremiumCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                accent = true
             ) {
                 Column(
                     Modifier.padding(20.dp),
@@ -138,7 +125,7 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
                     Text(
                         "Active source",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         provider?.name ?: "Loading…",
@@ -150,19 +137,18 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
                             Modifier
                                 .fillMaxWidth()
                                 .height(1.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.22f)
-                                )
+                                .background(MaterialTheme.colorScheme.outlineVariant)
                         )
                         Text(
                             "Attribution: ${provider.attribution}",
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             "License: ${provider.licenseName}",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.clickable {
                                 MapDataViewModel.openLicense(context, provider.licenseUrl)
                             }
@@ -180,7 +166,7 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
                                     "Offline downloads not permitted"
                                 },
                                 containerColor = statusAccent.copy(alpha = 0.2f),
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                contentColor = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         StatusPill(
@@ -189,8 +175,8 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
                             } else {
                                 "Automatic background prefetch disabled by provider terms"
                             },
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

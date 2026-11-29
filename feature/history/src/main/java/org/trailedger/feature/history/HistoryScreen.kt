@@ -62,8 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.trailedger.core.designsystem.BrandHeader
 import org.trailedger.core.designsystem.PremiumCard
+import org.trailedger.core.designsystem.PrimaryActionButton
 import org.trailedger.core.designsystem.SectionLabel
+import org.trailedger.core.designsystem.StatusPill
 import org.trailedger.core.model.SportType
 import org.trailedger.feature.live.LiveMapView
 import java.util.Calendar
@@ -129,24 +132,10 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 20.dp)
         ) {
-            Text(
-                "ACTIVITY FEED",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "History",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                "Your recent efforts, all in one place.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            BrandHeader(
+                kicker = "ACTIVITY FEED",
+                title = "History",
+                subtitle = "Your recent efforts, all in one place."
             )
             Spacer(Modifier.height(18.dp))
             Row(
@@ -170,13 +159,11 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                 )
             }
             Spacer(Modifier.height(18.dp))
-            Button(
+            PrimaryActionButton(
+                text = "Import GPX",
                 onClick = { importLauncher.launch("*/*") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) { Text("Import GPX") }
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         message?.let {
@@ -263,14 +250,11 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                 }
             }
             items(visibleActivities, key = { it.id }) { activity ->
-                Card(
+                PremiumCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { selectedId = activity.id },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    accent = activity.id == visibleActivities.firstOrNull()?.id
                 ) {
                     Row(
                         Modifier
@@ -282,13 +266,13 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = sportInitial(activity.sportType.label),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -302,14 +286,20 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                StatusPill(text = activity.sportType.label, active = true)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "${formatDistance(activity.distanceMeters, metric)}  •  " +
+                                        formatPace(activity.averagePaceSecPerKm, metric),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "${formatDistance(activity.distanceMeters, metric)}  •  " +
-                                    formatPace(activity.averagePaceSecPerKm, metric),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.height(2.dp))
                             Text(
                                 text = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
                                     .format(java.util.Date(activity.startTimeMillis)),
@@ -321,7 +311,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel()) {
                         Text(
                             "›",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

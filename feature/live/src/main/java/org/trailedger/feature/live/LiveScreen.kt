@@ -50,6 +50,7 @@ import org.trailedger.core.designsystem.PrimaryActionButton
 import org.trailedger.core.designsystem.PulseDot
 import org.trailedger.core.designsystem.SecondaryActionButton
 import org.trailedger.core.designsystem.SectionLabel
+import org.trailedger.core.designsystem.StatusPill
 import org.trailedger.core.designsystem.TrailColors
 import org.trailedger.core.model.NetworkStatus
 import org.trailedger.core.model.SportType
@@ -266,15 +267,11 @@ private fun StatusBanner(state: RecordingUiState) {
                     fontSize = 11.sp
                 )
             }
-            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Text(
-                    text = if (online) "ONLINE" else "OFFLINE",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+            StatusPill(
+                text = if (online) "ONLINE" else "OFFLINE",
+                active = online,
+                color = TrailColors.Mint
+            )
         }
     }
 }
