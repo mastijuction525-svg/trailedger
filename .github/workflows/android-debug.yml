@@ -66,6 +66,17 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Build launcher helper APK
+        run: ./gradlew --no-daemon :tools:launcher:assembleDebug
+
+      - name: Upload launcher helper APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trailedger-launcher-helper-apk
+          path: tools/launcher/build/outputs/apk/debug/launcher-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
