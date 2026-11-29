@@ -42,7 +42,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -526,11 +525,19 @@ private fun DetailScreen(
                                 if (replayIndex >= detail.points.lastIndex) replayIndex = 0
                                 replayPlaying = !replayPlaying
                             }) {
-                                Icon(
-                                    imageVector = if (replayPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                    contentDescription = if (replayPlaying) "Pause replay" else "Play replay",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
+                                if (replayPlaying) {
+                                    Text(
+                                        "Ⅱ",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Filled.PlayArrow,
+                                        contentDescription = "Play replay",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                             SectionLabel("Route replay", Modifier.weight(1f))
                             Text(
@@ -640,7 +647,12 @@ private fun DetailScreen(
                                 Spacer(Modifier.width(12.dp))
                                 Text(
                                     "${record.sportType.label}  •  ${formatDistance(record.distanceMeters, metric)}  •  " +
-                                        formatPace(record.averagePaceSecPerKm, metric),
+                                        formatPace(
+                                            if (record.distanceMeters > 0.0) {
+                                                (record.durationMillis / 1_000.0) / (record.distanceMeters / 1_000.0)
+                                            } else 0.0,
+                                            metric
+                                        ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f)

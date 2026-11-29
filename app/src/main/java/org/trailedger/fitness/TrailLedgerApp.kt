@@ -1,5 +1,7 @@
 package org.trailedger.fitness
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +36,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.map
 import org.trailedger.core.database.AppDatabase
+import org.trailedger.core.designsystem.BrandMark
 import org.trailedger.feature.history.HistoryScreen
 import org.trailedger.feature.live.LiveScreen
 import org.trailedger.feature.mapdata.MapDataScreen
@@ -72,11 +76,15 @@ fun TrailLedgerApp() {
                 topBar = {
                     TopAppBar(
                         title = {
-                            Text(
-                                text = "TRAILLEDGER",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Black
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                BrandMark()
+                                Spacer(Modifier.padding(horizontal = 8.dp))
+                                Text(
+                                    text = "TRAILLEDGER",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
                         },
                         actions = {
                             Surface(

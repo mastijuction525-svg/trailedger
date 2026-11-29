@@ -69,6 +69,10 @@ The workflow installs JDK 17, Android SDK platform 35 with build tools 35.0.0, a
 
 ## Map data and licensing
 
+## UI design system
+
+`core:designsystem` holds the app's shared dark-first theme, spacing/radius tokens, and reusable Compose components (`BrandMark`, `SectionLabel`, `PremiumCard`, `MetricTile`, `StatusPill`, `PulseDot`, and action buttons). All feature modules consume this module so the design language stays consistent. The Live screen uses a tilted MapLibre camera for its 3D route view, and History detail includes a scrubbable route replay. No Strava assets, private APIs, or paid features are used.
+
 Default map style: **OpenFreeMap** (`https://tiles.openfreemap.org/styles/...`).
 
 - OpenFreeMap permits bounded offline downloads within its terms (3,000 tiles / 50 MB per download, max 4 parallel requests, stable User-Agent).
@@ -98,10 +102,10 @@ Each chunk has a ring priority, direction-of-travel score, tile budget, dataset 
 
 ## Known limitations
 
-- GitHub Actions has produced a debug APK and the `:core:geo`, `:core:export`, and `:core:maps` JVM tests pass. Instrumentation and real-device checks have not been run.
-- Android 14+ foreground-location behavior must be verified on a real device.
-- MapLibre offline-region downloads and data-URI raster styles must be verified with a real style/device.
-- Backup restore requires an app restart before resuming normal use.
+- GitHub Actions produces a free unsigned debug APK; core JVM tests pass.
+- Restore replaces the database and automatically restarts the app; recording is blocked while a restore is in progress.
+- Android 14+ foreground-location behavior should still be verified on a physical device.
+- MapLibre offline-region downloads need a legally usable provider and a real style/device for full verification.
 - The metric/imperial preference affects live stats, history distances/paces, and detail charts.
 - The default provider intentionally does not auto-prefetch in the background.
 - No proprietary Strava service, auth flow, API, or UI is included.

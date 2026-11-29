@@ -43,6 +43,22 @@ class ExportRoundTripTest {
     }
 
     @Test
+    fun gpxImport_parsesOffsetTimestamps() {
+        val xml = """
+            <gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
+              <trk><name>Offset</name><type>running</type><trkseg>
+                <trkpt lat="48.8566" lon="2.3522"><time>2023-11-15T03:43:20+05:30</time></trkpt>
+                <trkpt lat="48.8567" lon="2.3532"><time>2023-11-15T03:43:30+05:30</time></trkpt>
+              </trkseg></trk>
+            </gpx>
+        """.trimIndent()
+        val imported = GpxImporter.parse(xml)
+        assertEquals(1, imported.size)
+        assertEquals(1_700_000_000_000L, imported.first().points.first().timestampMillis)
+        assertEquals(1_700_000_010_000L, imported.first().points.last().timestampMillis)
+    }
+
+    @Test
     fun jsonRoundTrip_preservesSummary() {
         val encoded = JsonExporter.encode(summary, points)
         val decoded = JsonExporter.decode(encoded)

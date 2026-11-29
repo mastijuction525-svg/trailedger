@@ -43,6 +43,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
+fun BrandMark(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.size(30.dp),
+        shape = RoundedCornerShape(9.dp),
+        color = MaterialTheme.colorScheme.primary
+    ) {
+        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+            Text(
+                "TL",
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.Black,
+                fontSize = 11.sp,
+                letterSpacing = (-0.5f).sp
+            )
+        }
+    }
+}
+
+@Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
