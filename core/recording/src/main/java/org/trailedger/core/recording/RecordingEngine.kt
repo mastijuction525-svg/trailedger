@@ -41,6 +41,10 @@ class RecordingEngine(
     private var lapStartElevationGain = 0.0
 
     suspend fun start(sportType: SportType): Long {
+        val current = _state.value
+        if (current.recordingState != RecordingState.IDLE && current.activityId != null) {
+            return checkNotNull(current.activityId)
+        }
         settings = settingsProvider()
         stats.reset()
         manualPaused = false

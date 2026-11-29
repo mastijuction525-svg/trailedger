@@ -59,6 +59,7 @@ class RecordingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> scope.launch {
+                if (coordinator.state.value.recordingState != RecordingState.IDLE) return@launch
                 val sport = SportType.fromStorageKey(intent.getStringExtra(EXTRA_SPORT))
                 val settings = coordinator.repository.settings()
                 locationSource.start(settings.gpsIntervalMillis, settings.gpsMinDistanceMeters)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,7 +67,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 fun PremiumCard(
     modifier: Modifier = Modifier,
     accent: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = modifier,
@@ -90,17 +91,16 @@ fun PremiumCard(
 
 @Composable
 fun PulseDot(active: Boolean, color: Color = TrailColors.Mint) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val infiniteTransition = rememberInfiniteTransition()
     val pulse by infiniteTransition.animateFloat(
         initialValue = 1f,
         targetValue = if (active) 1.7f else 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(900),
             repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
+        )
     )
-    val scale by animateFloatAsState(if (active) pulse else 1f, label = "dotScale")
+    val scale by animateFloatAsState(if (active) pulse else 1f)
     Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) {
         Surface(
             Modifier.size(8.dp * scale),

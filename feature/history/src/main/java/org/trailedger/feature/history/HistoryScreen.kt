@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
@@ -610,6 +611,44 @@ private fun DetailScreen(
                     paces,
                     Color(0xFFFFB74D)
                 )
+            }
+        }
+        if (detail.records.isNotEmpty()) {
+            item {
+                PremiumCard {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        SectionLabel("Personal bests")
+                        Spacer(Modifier.height(12.dp))
+                        detail.records.forEach { record ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 44.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                                ) {
+                                    Text(
+                                        "★",
+                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    "${record.sportType.label}  •  ${formatDistance(record.distanceMeters, metric)}  •  " +
+                                        formatPace(record.averagePaceSecPerKm, metric),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
         item {

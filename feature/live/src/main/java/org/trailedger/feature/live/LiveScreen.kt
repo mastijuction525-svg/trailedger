@@ -285,6 +285,7 @@ private fun StatsPanel(state: RecordingUiState, metric: Boolean) {
     val currentSpeed = state.lastSample?.speedMetersPerSecond?.toDouble() ?: 0.0
     val currentPace = if (currentSpeed > 0.0) 1_000.0 / currentSpeed else 0.0
     val paceScale = if (metric) 1.0 else 1.609344
+    val heading = state.lastSample?.bearingDegrees?.let { "%.0f°".format(Locale.US, it.toDouble()) } ?: "--°"
     val rows = listOf(
         "Distance" to formatDistance(stats.distanceMeters, metric),
         "Duration" to formatDuration(stats.elapsedTimeMillis),
@@ -293,7 +294,11 @@ private fun StatsPanel(state: RecordingUiState, metric: Boolean) {
         "Current speed" to formatSpeed(currentSpeed, metric),
         "Avg speed" to formatSpeed(stats.averageSpeedMps, metric),
         "Elevation" to formatAltitude(stats.smoothedAltitudeMeters ?: 0.0, metric),
-        "GPS accuracy" to "±${formatAltitude(stats.averageAccuracyMeters.toDouble(), metric)}"
+        "Gain / loss" to "${formatAltitude(stats.elevationGainMeters, metric)} / ${formatAltitude(stats.elevationLossMeters, metric)}",
+        "GPS accuracy" to "±${formatAltitude(stats.averageAccuracyMeters.toDouble(), metric)}",
+        "Heading" to heading,
+        "Sport" to state.sportType.label,
+        "Points" to stats.pointCount.toString()
     )
     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
         rows.chunked(4).forEach { row ->

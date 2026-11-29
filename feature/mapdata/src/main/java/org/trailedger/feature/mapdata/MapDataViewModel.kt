@@ -198,7 +198,7 @@ class MapDataViewModel(application: Application) : AndroidViewModel(application)
             constraints = limits
         )
         result.fold(
-            onSuccess = { count -> _message.value = "Prepared $count map chunks" },
+            onSuccess = { count -> _message.value = "Downloaded $count map chunks" },
             onFailure = { error -> _message.value = error.message ?: "Map download failed" }
         )
         _busy.value = false
