@@ -1,7 +1,13 @@
 package org.trailedger.feature.settings
 
+import android.app.AlarmManager
 import android.app.Application
+import android.app.PendingIntent
+import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -118,6 +124,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun restoreBackup(source: Uri) = viewModelScope.launch {
         _message.value = null
+        if (recording.state.value.recordingState != RecordingState.IDLE) {
+            _message.value = "Finish or discard the current recording before restoring"
+            return@launch
+        }
         val result = runCatching {
             withContext(Dispatchers.IO) {
                 val file = File(
@@ -132,9 +142,37 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             }
         }
         result.fold(
-            onSuccess = { _message.value = "Restore complete. Restart the app before using it again." },
+            onSuccess = {
+                _message.value = "Restore complete. Restarting…"
+                restartApp()
+            },
             onFailure = { _message.value = it.message ?: "Restore failed" }
         )
+    }
+
+    private fun restartApp() {
+        val app = getApplication<Application>()
+        val launchIntent = app.packageManager.getLaunchIntentForPackage(app.packageName)
+            ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val pendingIntent = PendingIntent.getActivity(
+            app,
+            1001,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val alarmManager = app.getSystemService(AlarmManager::class.java)
+        runCatching {
+            alarmManager.set(
+                AlarmManager.RTC_WAKEUP,
+                System.currentTimeMillis() + 300L,
+                pendingIntent
+            )
+        }
+        Toast.makeText(app, "Restore complete. Restarting TrailLedger…", Toast.LENGTH_SHORT).show()
+        Handler(Looper.getMainLooper()).postDelayed({
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }, 800L)
     }
 
     fun deleteEverything() = viewModelScope.launch {
