@@ -28,7 +28,6 @@ import org.trailedger.core.maps.DownloadConstraints
 import org.trailedger.core.maps.MapCacheCoordinator
 import org.trailedger.core.maps.MapCacheRepository
 import org.trailedger.core.model.MapChunk
-import org.trailedger.core.model.MapProviderDefinition
 import org.trailedger.core.model.UserSettings
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,6 +52,14 @@ class MapDataViewModel(application: Application) : AndroidViewModel(application)
         emptyList()
     )
 
+    val activeProvider = settings.flatMapLatest { current ->
+        providers.map { list -> list.firstOrNull { it.id == current.activeMapProviderId } }
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000L),
+        null
+    )
+
     val chunks = settings.flatMapLatest { current ->
         repository.chunks(current.activeMapProviderId)
     }.stateIn(
@@ -75,11 +82,6 @@ class MapDataViewModel(application: Application) : AndroidViewModel(application)
             runCatching { repository.seedDefaults() }
                 .onFailure { _message.value = it.message ?: "Unable to load map providers" }
         }
-    }
-
-    fun activeProvider(): MapProviderDefinition? {
-        val id = settings.value.activeMapProviderId
-        return providers.value.firstOrNull { it.id == id }
     }
 
     fun blockedReason(): String = constraints(settings.value).blockedReason
@@ -178,7 +180,7 @@ class MapDataViewModel(application: Application) : AndroidViewModel(application)
             return@launch
         }
         val current = settings.value
-        val provider = activeProvider()
+        val provider = activeProvider.value
         if (provider == null || !provider.allowsOfflineDownload) {
             _message.value = "Selected provider does not permit offline downloads"
             return@launch
