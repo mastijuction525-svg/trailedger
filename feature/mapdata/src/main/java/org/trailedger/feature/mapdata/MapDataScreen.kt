@@ -68,7 +68,7 @@ fun MapDataScreen(viewModel: MapDataViewModel = viewModel()) {
     val busy by viewModel.busy.collectAsState()
     val message by viewModel.message.collectAsState()
 
-    val provider by viewModel.activeProvider.collectAsState()
+    val provider = viewModel.activeProvider.collectAsState().value
     var radius by remember { mutableStateOf(settings.autoCacheRadiusKm) }
     var confirmDelete by remember { mutableStateOf(false) }
     var satelliteName by remember { mutableStateOf("Custom satellite") }
