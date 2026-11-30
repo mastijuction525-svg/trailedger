@@ -369,7 +369,8 @@ private fun SummaryCard(label: String, value: String, modifier: Modifier = Modif
     ) {
         Column(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .height(100.dp)
                 .padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
